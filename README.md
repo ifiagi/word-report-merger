@@ -4,7 +4,7 @@
 
 ## 使用
 
-1. 用新版 Chrome 或 Edge 打开网页https://ifiagi.github.io/word-report-merger/。也可以下载仓库后双击 `index.html` 离线使用。
+1. 用新版 Chrome 或 Edge 打开网页https://ifiagi.github.io/word-report-merger/ 。也可以下载仓库后双击 `index.html` 离线使用。
 2. 选择一份共同初稿，添加每位成员修改后的**完整报告**。建议用成员姓名区分文件名。
 3. 点击「开始对比」，逐项核对冲突、整段删除和结构变化。也可以展开自动合并列表检查结果。
 4. 下载汇总稿和修改清单。在 Word 中复核排版、编号、目录、引用和未合并的内容。
