@@ -1,0 +1,612 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>报告合并助手 · Word</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192f38;--sub:#526c73;--teal:#08685b;--line:#d7e1df;--amber:#975000}
+body{margin:0;color:var(--ink);font:15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;background:#f4f7f6}
+main,header{max-width:994px;padding:0 26px;margin:auto}
+header,.row,.brand,button,.badge,.file{display:flex;align-items:center;gap:10px}
+header,.row,.file{justify-content:space-between;flex-wrap:wrap}
+header{padding-top:25px;padding-bottom:23px;border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:17px}
+svg{width:20px;height:20px;flex-shrink:0;vertical-align:middle}
+.logo{background:var(--teal);color:white;border-radius:10px;display:grid;place-items:center;width:35px;height:35px}
+.badge,small,.hint,footer{font-size:13px;color:var(--sub)}
+.badge{color:var(--teal);gap:6px}
+h1{font-size:clamp(25px,4vw,34px);margin:33px 0 5px;line-height:1.4;letter-spacing:.02em}
+p{margin:4px 0;color:var(--sub)}
+h2,h3{margin:0;font-size:18px}
+h3{font-size:15px}
+.panel{padding:24px;background:white;border:1px solid var(--line);border-radius:17px;box-shadow:0 5px 14px #15292005;margin:22px 0 16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.grid>div{min-width:0}
+.step,.tag{display:inline-block;color:var(--teal);background:#e6f4ef;font-size:12px;line-height:23px;padding:0 9px;border-radius:6px;margin-right:8px;font-weight:600}
+.step{padding:0 7px}
+button,textarea{font:inherit}
+button,summary,input{cursor:pointer}
+button{background:white;color:var(--teal);font-size:14px;font-weight:600;justify-content:center;border:1px solid var(--line);border-radius:9px;padding:9px 15px}
+button:hover:not(:disabled),.drop.over{border-color:var(--teal);background:#effaf6}
+button:disabled{opacity:.5;cursor:default}
+button.primary{background:var(--teal);color:white;border-color:var(--teal);padding:10px 21px}
+button.primary:hover:not(:disabled){background:#064f46}
+button.plain{border:0;background:none;padding:5px;color:var(--sub)}
+.drop{display:flex;flex-direction:column;gap:4px;width:100%;margin:12px 0 0;min-height:160px;border:1.5px dashed #9ab9b2;border-radius:12px;background:#f8fbfa;font-size:16px}
+.drop svg{width:32px;height:32px;margin-bottom:6px}
+.drop small{font-weight:400}
+.file{font-size:14px;background:#edf6f3;border-radius:7px;margin-top:7px;padding:4px 10px;flex-wrap:nowrap}
+.file span{overflow-wrap:anywhere}
+.file .plain{font-size:20px;line-height:1}
+.actions{border-top:1px solid var(--line);margin-top:20px;padding-top:18px}
+.right{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+details{font-size:14px;color:var(--sub);margin:14px 0}
+summary{font-weight:600;color:var(--ink)}
+li{margin:4px 0}
+ul{padding-left:21px;margin-bottom:0}
+.notice{font-size:14px;background:#fff5e3;color:#80430a;padding:12px 16px;border-radius:9px;overflow-wrap:anywhere;margin-top:14px}
+.notice summary,.warn{color:var(--amber)}
+.notice details{margin:0}
+.warn.tag{background:#fff1d9}
+.error{color:#a42828;background:#fff1f1}
+#results{scroll-margin:15px}
+#stats{font-size:14px;margin-top:4px}
+.card{border-top:1px solid var(--line);padding:17px 0 6px}
+.card small{overflow-wrap:anywhere}
+.choice{display:flex;gap:9px;border:1px solid var(--line);border-radius:9px;padding:9px 12px;margin:8px 0;cursor:pointer;align-items:flex-start}
+.choice:has(:checked){border-color:#58a593;background:#f1faf7}
+.choice>div{flex:1;min-width:0}
+input[type=radio]{accent-color:var(--teal);margin:6px 2px 0 0}
+.words,textarea{white-space:pre-wrap;overflow-wrap:anywhere;max-height:260px;overflow:auto}
+textarea{display:block;width:100%;min-height:95px;padding:8px;border:1px solid #98bcb2;border-radius:6px;resize:vertical}
+mark{background:#ffecb9;color:inherit}
+.new{background:#c9efdf}
+footer{margin:24px 0 42px}
+[hidden]{display:none!important}
+@media(max-width:680px){.grid{grid-template-columns:1fr;gap:16px}main,header{padding-left:14px;padding-right:14px}.panel{padding:16px}.drop{min-height:120px}.badge{font-size:12px}.brand{font-size:15px}.actions .right{width:100%;justify-content:flex-end}.row{align-items:flex-start}}
+</style>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+<symbol id="merge" viewBox="0 0 24 24"><path d="M5 20v-4c0-5 7-4 7-10V3m7 17v-4c0-5-7-4-7-10m-4 1 4-4 4 4"/><circle cx="5" cy="20" r="1.5"/><circle cx="19" cy="20" r="1.5"/></symbol>
+<symbol id="doc" viewBox="0 0 24 24"><path d="M5 2h9l5 5v15H5z M14 2v6h5 M9 12h6 M9 16h4"/></symbol>
+<symbol id="docs" viewBox="0 0 24 24"><path d="M8 2h9l4 4v12H8z M17 2v5h4 M4 6v16h13 M12 12h5 M14.5 9.5v5"/></symbol>
+<symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></symbol>
+</svg>
+<header><div class="brand"><span class="logo"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#merge"/></svg></span>报告合并助手</div>
+<div class="badge"><svg fill="none" stroke="currentColor" stroke-width="1.7"><use href="#lock"/></svg>仅在本机处理</div></header>
+<main>
+<h1>把小组修改合成一份 Word 报告</h1>
+<p>每份成员稿都与初稿比较。独立修改自动合并，有分歧的地方由你决定。</p>
+<section class="panel" id="picker">
+<div class="grid">
+<div><h3><span class="step">1</span>共同初稿</h3>
+<input hidden type="file" id="base" accept=".docx">
+<button class="drop" id="bDrop"><svg fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"><use href="#doc"/></svg><span>选择或拖入初稿</span><small>一份原始 .docx 文件</small></button>
+<div id="bList"></div></div>
+<div><h3><span class="step">2</span>成员修改稿</h3>
+<input hidden type="file" id="members" multiple accept=".docx">
+<button class="drop" id="mDrop"><svg fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"><use href="#docs"/></svg><span>选择或拖入成员稿</span><small>可多选，也可以分次添加</small></button>
+<div id="mList"></div></div>
+</div>
+<div class="row actions"><small id="count">请使用基于同一初稿的完整报告，建议用成员姓名命名。</small>
+<div class="right"><button class="plain" id="clear">清空</button><button class="primary" disabled id="compare">开始对比 <span aria-hidden="true">→</span></button></div></div>
+<div id="error" hidden class="notice error" role="alert"></div>
+</section>
+<section id="results" class="panel" hidden>
+<div class="row"><div><h2>核对修改</h2><p id="stats" role="status"></p></div><button id="next">查看下一处待确认</button></div>
+<div id="warnings" class="notice" hidden></div>
+<div id="review"></div>
+<details id="autoList"><summary id="autoTitle"></summary><div id="auto"></div></details>
+<div class="row actions"><small id="progress" role="status"></small><div class="right"><button id="log">下载修改清单</button><button class="primary" id="save">下载汇总稿</button></div></div>
+<div id="saveError" hidden class="notice error" role="alert"></div>
+</section>
+<details open><summary>适用范围与注意事项</summary>
+<ul>
+<li>支持正文文字的增删改，以及结构相同的表格单元格文字。删除整段和冲突需要确认。同一位置新增多段时，可按文件列表顺序全部保留。调整文件列表会重新开始核对。</li>
+<li>沿用初稿的排版，新增段落尽量保留原稿中的字体与样式。仅改变格式的操作不会合并。请在 Word 中检查编号、目录、分页和引用。</li>
+<li>图片、公式、域、超链接、批注、页眉页脚、脚注等复杂内容以初稿为准，相关变动可能无法识别。请单独核对。含未处理修订的文档请先在副本中接受或拒绝修订。</li>
+<li>仅处理未加密的 .docx 文件。请使用新版 Chrome 或 Edge。关闭页面后不保留文件，下载的汇总稿和清单由你保存。</li>
+</ul></details>
+<footer>原件始终保留。建议提交前在 Word 中通读汇总稿。</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+function el(tag,txt,cls){
+  const n=document.createElement(tag);
+  if(txt!=null)n.textContent=txt;
+  if(cls)n.className=cls;
+  return n;
+}
+function check(ok,msg){if(!ok)throw Error(msg)}
+// Read ordinary DOCX archives. Preserve compressed bytes for all untouched parts.
+const enc=new TextEncoder(), dec=new TextDecoder(), MAIN='word/document.xml';
+const crcTable=Uint32Array.from({length:256},(_,v)=>{
+  for(let i=0;i<8;i++)v=(v&1)?(v>>>1)^0xedb88320:v>>>1;
+  return v;
+});
+function crc32(a){
+  let n=0xffffffff;
+  for(const b of a)n=crcTable[(n^b)&255]^(n>>>8);
+  return (n^0xffffffff)>>>0;
+}
+function unzip(bytes){
+  const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
+  const u16=i=>v.getUint16(i,true),u32=i=>v.getUint32(i,true);
+  const bad='文件不是有效的 Word 文档，或已加密。请另存为普通 .docx。';
+  let end=bytes.length-22;
+  while(end>=Math.max(0,bytes.length-65557)&&u32(end)!==0x06054b50)end--;
+  check(end>=0&&u32(end)===0x06054b50,bad);
+  let at=u32(end+16),count=u16(end+10);
+  check(count<10000&&u16(end+4)===0,'暂不支持超大型或分卷文件。');
+  const entries=new Map();
+  for(let k=0;k<count;k++){
+    check(u32(at)===0x02014b50,bad);
+    const flags=u16(at+8),method=u16(at+10),crc=u32(at+16),len=u32(at+20),size=u32(at+24);
+    const n=u16(at+28),local=u32(at+42),nameBytes=bytes.subarray(at+46,at+46+n),name=dec.decode(nameBytes);
+    check(!(flags&1)&&[0,8].includes(method)&&u32(local)===0x04034b50&&!entries.has(name),bad);
+    const start=local+30+u16(local+26)+u16(local+28);
+    check(start+len<=end,bad);
+    entries.set(name,{nameBytes,flags:flags&2048,method,crc,size,data:bytes.subarray(start,start+len),date:u32(at+12)});
+    at+=46+n+u16(at+30)+u16(at+32);
+  }
+  check(entries.has(MAIN)&&entries.has('[Content_Types].xml'),bad);
+  check(![...entries.keys()].some(k=>/vbaProject\.bin|^_xmlsignatures\//i.test(k)),'不处理带宏或带数字签名的文件。');
+  return entries;
+}
+async function inflate(e){
+  check(e.size<=24*1024*1024,'正文过大，请拆分报告后再试。');
+  let bytes=e.data;
+  if(e.method===8){
+    let stream;
+    try{stream=new DecompressionStream('deflate-raw')}catch{throw Error('请用新版 Chrome 或 Edge 打开本工具。')}
+    const reader=new Blob([bytes]).stream().pipeThrough(stream).getReader();
+    bytes=new Uint8Array(e.size);
+    let offset=0;
+    for(;;){
+      const {value,done}=await reader.read();
+      if(done)break;
+      check(offset+value.length<=bytes.length,'压缩包长度异常。');
+      bytes.set(value,offset); offset+=value.length;
+    }
+    check(offset===e.size,'压缩包不完整。');
+  }
+  check(bytes.length===e.size&&crc32(bytes)===e.crc,'文件校验失败。');
+  return bytes;
+}
+function zip(entries,xml){
+  const data=enc.encode(xml),parts=[],directory=[];
+  let offset=0,dirSize=0;
+  for(const [name,orig] of entries){
+    const e=name===MAIN?{...orig,method:0,data,size:data.length,crc:crc32(data)}:orig;
+    const n=e.nameBytes.length, header=new Uint8Array(30+n),h=new DataView(header.buffer);
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,e.flags,true);
+    h.setUint16(8,e.method,true);h.setUint32(10,e.date,true);h.setUint32(14,e.crc,true);
+    h.setUint32(18,e.data.length,true);h.setUint32(22,e.size,true);h.setUint16(26,n,true);
+    header.set(e.nameBytes,30);
+    const central=new Uint8Array(46+n),c=new DataView(central.buffer);
+    c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);
+    central.set(header.subarray(4,30),6);c.setUint32(42,offset,true);central.set(e.nameBytes,46);
+    parts.push(header,e.data);directory.push(central);
+    offset+=header.length+e.data.length;dirSize+=central.length;
+  }
+  const tail=new Uint8Array(22),t=new DataView(tail.buffer);
+  t.setUint32(0,0x06054b50,true);t.setUint16(8,entries.size,true);t.setUint16(10,entries.size,true);
+  t.setUint32(12,dirSize,true);t.setUint32(16,offset,true);
+  return new Blob([...parts,...directory,tail],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+}
+// Word document model. Only plain text is edited in place.
+const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const W14='http://schemas.microsoft.com/office/word/2010/wordml';
+const XML='http://www.w3.org/XML/1998/namespace';
+const all=(n,tag)=>Array.from(n.getElementsByTagNameNS(W,tag));
+const children=(n,tag)=>Array.from(n.children).filter(x=>x.namespaceURI===W&&x.localName===tag);
+const has=(n,tag)=>!!n.getElementsByTagNameNS(W,tag).length;
+const textOf=n=>all(n,'t').map(t=>t.textContent).join('');
+function paragraph(n){
+  const permitted=(x,names)=>x.namespaceURI===W&&names.includes(x.localName);
+  const safe=Array.from(n.children).every(x=>permitted(x,['pPr','proofErr','bookmarkStart','bookmarkEnd'])||
+    (permitted(x,['r'])&&Array.from(x.children).every(y=>permitted(y,['rPr','t','lastRenderedPageBreak']))));
+  const plain=safe&&!['bookmarkStart','bookmarkEnd','sectPr','numPr'].some(tag=>has(n,tag));
+  return {kind:'p',n,text:textOf(n),id:n.getAttributeNS(W14,'paraId'),safe,plain};
+}
+function block(n){
+  if(n.namespaceURI===W&&n.localName==='p')return paragraph(n);
+  if(n.namespaceURI===W&&n.localName==='tbl'){
+    const rows=children(n,'tr').map(row=>children(row,'tc').map(cell=>children(cell,'p').map(paragraph)));
+    const shape=children(n,'tr').map((row,r)=>children(row,'tc').map((cell,c)=>{
+      const prop=children(cell,'tcPr')[0];
+      const attrs=['vMerge','hMerge','gridSpan'].map(tag=>{
+        const x=prop&&children(prop,tag)[0];
+        return x?x.getAttributeNS(W,'val')||'continue':null;
+      });
+      return [rows[r][c].length,...attrs];
+    }));
+    const flat=rows.flat(2),regular=flat.length===all(n,'p').length&&!has(n,'tbl');
+    return {kind:'table',n,rows,regular,shape:JSON.stringify(shape),text:JSON.stringify(rows.map(r=>r.map(c=>c.map(p=>p.text))))};
+  }
+  return {kind:n.nodeName,n,text:textOf(n)};
+}
+function parseXML(str){
+  const doc=new DOMParser().parseFromString(str,'application/xml');
+  check(!doc.doctype&&!doc.getElementsByTagName('parsererror').length&&has(doc,'body'),'无法读取正文。请用 Word 另存为标准 .docx 文件。');
+  return doc;
+}
+function blocks(doc){return Array.from(all(doc,'body')[0].children).filter(x=>x.localName!=='sectPr').map(block)}
+async function loadDoc(file,keep){
+  try{
+    const entries=unzip(new Uint8Array(await file.arrayBuffer()));
+    const raw=await inflate(entries.get(MAIN));
+    const str=raw[0]===255&&raw[1]===254?new TextDecoder('utf-16le').decode(raw):dec.decode(raw);
+    const doc=parseXML(str);
+    check(!['ins','del','moveFrom','moveTo','pPrChange','rPrChange','tblPrChange','trPrChange','tcPrChange','sectPrChange'].some(t=>has(doc,t)),
+      '有未处理的修订。请在副本中接受或拒绝修订后再导入。');
+    const list=blocks(doc);
+    check(list.length&&list.length<=4500,'正文为空或超过 4500 个正文段落和表格，请分章处理。');
+    const resources=new Map();
+    for(const [k,e] of entries)if(/^word\/(media\/|charts\/|embeddings\/|(?:header|footer|footnotes|endnotes|comments)\w*\.xml$|_rels\/document\.xml\.rels$)/i.test(k))resources.set(k,e.crc);
+    return {name:file.name,list,resources,entries:keep?entries:null,doc:keep?doc:null};
+  }catch(e){throw Error(file.name+' · '+e.message)}
+}
+// Weighted longest common subsequence. Stable Word paragraph IDs help align edits.
+function anchors(a,b){
+  const m=a.length,n=b.length,w=n+1,dp=new Uint32Array((m+1)*w);
+  function score(x,y){
+    if(x.kind!==y.kind)return 0;
+    const id=x.id&&x.id!=='00000000'&&x.id===y.id;
+    if(x.text===y.text)return (x.text?10:3)+(id?5:0);
+    if(id)return 6;
+    if(x.kind==='table'&&x.shape===y.shape)return 4;
+    return 0;
+  }
+  for(let i=m-1;i>=0;i--)for(let j=n-1;j>=0;j--){
+    const k=i*w+j,s=score(a[i],b[j]);
+    dp[k]=Math.max(dp[k+1],dp[k+w],s?dp[k+w+1]+s:0);
+  }
+  const result=[];
+  let i=0,j=0;
+  while(i<m&&j<n){
+    const k=i*w+j,s=score(a[i],b[j]);
+    if(s&&dp[k]===s+dp[k+w+1]){result.push([i++,j++]);continue}
+    if(dp[k+w]>=dp[k+1])i++;else j++;
+  }
+  return result;
+}
+function differences(a,b,who){
+  const edits=[];
+  function edit(i,j,items){edits.push({i,j,items,who})}
+  function pair(i,k){
+    if(a[i].kind!==b[k].kind||a[i].text!==b[k].text)edit(i,i+1,[b[k]]);
+  }
+  let i=0,k=0;
+  for(const [j,l] of [...anchors(a,b),[a.length,b.length]]){
+    if(j-i===l-k){
+      for(let d=0;d<j-i;d++)pair(i+d,k+d);
+    }else edit(i,j,b.slice(k,l));
+    if(j<a.length)pair(j,l);
+    i=j+1;k=l+1;
+  }
+  return edits;
+}
+// Intersecting ranges are reviewed together. Insertions at the same gap compete.
+function groups(edits){
+  const out=[];
+  for(const e of edits.sort((a,b)=>a.i-b.i||a.j-b.j)){
+    const g=out.at(-1);
+    if(g&&(e.i<g.j||(e.i===g.i&&g.i===g.j&&e.i===e.j))){
+      g.j=Math.max(g.j,e.j);g.edits.push(e);
+    }else out.push({i:e.i,j:e.j,edits:[e]});
+  }
+  return out;
+}
+function span(a,b){
+  let i=0,j=a.length,k=b.length;
+  while(i<j&&i<k&&a[i]===b[i])i++;
+  while(j>i&&k>i&&a[j-1]===b[k-1]){j--;k--}
+  if(i>0&&/[\uD800-\uDBFF]/.test(a[i-1]))i--;
+  if(j<a.length&&/[\uDC00-\uDFFF]/.test(a[j])){j++;k++}
+  return {i,j,s:b.slice(i,k)};
+}
+function patched(str,changes){
+  for(const c of [...changes].reverse())str=str.slice(0,c.i)+c.s+str.slice(c.j);
+  return str;
+}
+// Conservative same-paragraph merging. Never combine edits inside a single number or word.
+function combine(str,choices){
+  const edits=choices.map(c=>span(str,c.lines[0])).sort((a,b)=>a.i-b.i);
+  for(let i=1;i<edits.length;i++){
+    const left=edits[i-1],right=edits[i],gap=str.slice(left.j,right.i);
+    if(left.j>=right.i||!gap||/^[a-zA-Z0-9.,%+\-_/：:]*$/.test(gap))return null;
+  }
+  return edits;
+}
+const showLines=lines=>lines.length?lines.map(x=>x||'（空段落）').join('\n'):'（删除这段内容）';
+const label=(i,j)=>i===j?(i?'第 '+i+' 个正文块后':'文档开头'):j===i+1?'正文第 '+(i+1)+' 块':'正文第 '+(i+1)+'–'+j+' 块';
+function plan(base,others){
+  const a=base.list, warnings=new Set(),tasks=[],edits=[],uncertain=new Set();
+  for(const m of others){
+    const diff=differences(a,m.list,m.name);
+    edits.push(...diff);
+    if(!diff.length)warnings.add(m.name+' · 没有识别到正文文字变化。');
+    if(a.length>=4&&(m.list.length<a.length*0.6||diff.reduce((sum,x)=>sum+x.j-x.i,0)>=a.length*0.8)){
+      uncertain.add(m.name);
+      warnings.add(m.name+' · 这份文件与初稿相差较大，请确认它是基于同一初稿的完整报告。相关修改需要逐项确认。');
+    }
+    const keys=new Set([...base.resources.keys(),...m.resources.keys()]);
+    if([...keys].some(k=>base.resources.get(k)!==m.resources.get(k)))
+      warnings.add(m.name+' · 图片、页眉页脚、批注或链接等资源有差异，仍沿用初稿，请单独核对。');
+  }
+  function add(loc,old,variants,target,force=false){
+    const lines=old.map(x=>x.text),choices=[];
+    for(const v of variants){
+      const next=v.items.map(x=>x.text);
+      if(JSON.stringify(next)===JSON.stringify(lines))continue;
+      const same=choices.find(c=>JSON.stringify(c.lines)===JSON.stringify(next));
+      if(same)same.names.push(v.who);
+      else choices.push({names:[v.who],lines:next,items:v.items});
+    }
+    if(!choices.length)return;
+    const single=old.length===1&&choices.every(c=>c.lines.length===1);
+    const type=!old.length?'新增':choices.every(c=>!c.lines.length)?'删除':single?'修改':'调整段落';
+    const merged=single&&choices.length>1?combine(lines[0],choices):null;
+    if(merged)choices.unshift({names:['合并各处修改'],lines:[patched(lines[0],merged)],changes:merged});
+    const review=force||variants.some(v=>uncertain.has(v.who))||type==='删除'||type==='调整段落'||(!merged&&choices.length>1);
+    if(!old.length&&choices.length>1){
+      choices.unshift({names:['全部保留（按文件列表顺序）'],items:choices.flatMap(c=>c.items),lines:choices.flatMap(c=>c.lines)});
+    }
+    tasks.push({loc,lines,choices,target,review,type,merged:!!merged,single,chosen:review?null:0,manual:''});
+  }
+  for(const g of groups(edits)){
+    const {i,j}=g,old=a.slice(i,j),loc=label(i,j);
+    const byName=new Map();
+    for(const e of g.edits){
+      if(!byName.has(e.who))byName.set(e.who,[]);
+      byName.get(e.who).push(e);
+    }
+    const variants=Array.from(byName,([who,list])=>{
+      const items=old.slice();
+      for(const e of [...list].reverse())items.splice(e.i-i,e.j-e.i,...e.items);
+      return {who,items};
+    });
+    const names=variants.map(x=>x.who).join('、');
+    if(old.length===1&&old[0].kind==='table'){
+      const table=old[0];
+      const valid=variants.filter(v=>v.items.length===1&&v.items[0].regular&&table.regular&&v.items[0].shape===table.shape);
+      for(const v of variants)if(!valid.includes(v))warnings.add(v.who+' · '+loc+' 的表格结构有变化，未合并此表，请核对原文件。');
+      table.rows.forEach((row,r)=>row.forEach((cell,c)=>cell.forEach((p,d)=>{
+        const list=valid.map(v=>({who:v.who,items:[v.items[0].rows[r][c][d]]})).filter(v=>v.items[0].text!==p.text);
+        if(!list.length)return;
+        const where=loc+' · 表格第 '+(r+1)+' 行第 '+(c+1)+' 格'+(cell.length>1?' 第 '+(d+1)+' 段':'');
+        if(!p.safe||list.some(v=>!v.items[0].safe))warnings.add(where+' 含复杂内容，保留初稿。请核对 '+list.map(v=>v.who).join('、'));
+        else add(where,[p],list,{i,j,r,c,d});
+      })));
+      continue;
+    }
+    const one=old.length===1&&variants.every(v=>v.items.length===1);
+    if(![...old,...variants.flatMap(v=>v.items)].every(x=>x.kind==='p'&&(one?x.safe:x.plain))){
+      warnings.add(names+' · '+loc+' 含复杂对象、自动编号或表格结构变化，已保留初稿。请对照成员稿手动处理。');
+      continue;
+    }
+    const repeated=one&&old[0].text&&a.some((x,k)=>k!==i&&x.text===old[0].text);
+    add(loc,old,variants,{i,j},!!repeated);
+  }
+  return {base,tasks,warnings:[...warnings]};
+}
+// Apply edits from right to left, retaining run boundaries and formatting.
+function setText(t,value){
+  t.textContent=value;
+  if(/^\s|\s$/.test(value))t.setAttributeNS(XML,'xml:space','preserve');
+}
+function writeSpan(p,change){
+  const {i,j,s}=change,doc=p.ownerDocument,ts=all(p,'t');
+  if(!ts.length){
+    const r=doc.createElementNS(W,'w:r'),t=doc.createElementNS(W,'w:t');
+    setText(t,s);r.append(t);p.append(r);
+    return;
+  }
+  let pos=0,done=false;
+  for(const t of ts){
+    const v=t.textContent,end=pos+v.length;
+    if(!done&&(i<end||t===ts.at(-1))){
+      setText(t,v.slice(0,i-pos)+s+v.slice(Math.max(0,j-pos)));done=true;
+    }else if(done&&pos<j)setText(t,v.slice(j-pos));
+    pos=end;
+  }
+}
+function inserted(doc,p){
+  // Import only Word text and formatting, without member IDs or external references.
+  function copy(x){
+    if(x.namespaceURI!==W||['proofErr','lastRenderedPageBreak','pPrChange','rPrChange'].includes(x.localName))return null;
+    const z=doc.createElementNS(W,'w:'+x.localName);
+    for(const a of x.attributes){
+      if(a.namespaceURI===W&&!a.localName.startsWith('rsid'))z.setAttributeNS(W,'w:'+a.localName,a.value);
+      if(a.namespaceURI===XML)z.setAttributeNS(XML,'xml:'+a.localName,a.value);
+    }
+    if(x.localName==='t')setText(z,x.textContent);
+    else for(const child of x.children){const y=copy(child);if(y)z.append(y)}
+    return z;
+  }
+  return copy(p.n);
+}
+function option(t){
+  if(t.chosen===null||t.chosen===-1)return null;
+  if(t.chosen===-2)return {names:['手动改写'],lines:[t.manual]};
+  return t.choices[t.chosen];
+}
+function produce(model){
+  const doc=model.base.doc.cloneNode(true),body=all(doc,'body')[0],list=blocks(doc);
+  for(const t of model.tasks){
+    const v=option(t);
+    if(!v)continue;
+    const {i,j,r,c,d}=t.target;
+    if(t.single){
+      const p=r===undefined?list[i]:list[i].rows[r][c][d];
+      const changes=v.changes||[span(p.text,v.lines[0])];
+      for(const s of [...changes].reverse())writeSpan(p.n,s);
+      check(textOf(p.n)===v.lines[0],t.loc+' 写入后校验失败，请核对。');
+    }else{
+      const before=list[i]?.n||children(body,'sectPr')[0]||null;
+      for(const p of v.items)body.insertBefore(inserted(doc,p),before);
+      for(let k=i;k<j;k++)list[k].n.remove();
+    }
+  }
+  if(!blocks(doc).length)body.insertBefore(doc.createElementNS(W,'w:p'),body.firstElementChild);
+  const xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'+new XMLSerializer().serializeToString(doc.documentElement);
+  parseXML(xml);
+  return zip(model.base.entries,xml);
+}
+let initial=null,members=[],model=null,busy=false;
+function error(msg,id='error'){$(id).textContent=msg;$(id).hidden=!msg}
+function listFiles(){
+  model=null;$('results').hidden=true;error('');
+  for(const [id,files] of [['bList',initial?[initial]:[]],['mList',members]]){
+    const box=$(id);box.replaceChildren();
+    files.forEach((f,i)=>{
+      const item=el('div',null,'file'),del=el('button','×','plain');
+      del.setAttribute('aria-label','移除 '+f.name);
+      del.onclick=()=>{if(busy)return;if(id==='bList')initial=null;else members.splice(i,1);listFiles()};
+      item.append(el('span',f.name),del);box.append(item);
+    });
+  }
+  $('count').textContent=initial||members.length?'已选 '+(initial?1:0)+' 份初稿和 '+members.length+' 份成员稿。':'请使用基于同一初稿的完整报告，建议用成员姓名命名。';
+  $('compare').disabled=!initial||!members.length;
+  $('clear').disabled=!initial&&!members.length;
+}
+function accept(files,base){
+  if(!files.length||busy)return;
+  try{
+    check(!base||files.length===1,'初稿只能选择一份。');
+    const next=base?members:[...members,...files],root=base?files[0]:initial;
+    check(next.length<=30,'一次最多对比 30 份成员稿。');
+    const names=new Set();
+    let size=0;
+    for(const f of [root,...next].filter(Boolean)){
+      check(/\.docx$/i.test(f.name)&&!f.name.startsWith('~$'),'请选择 .docx 文件，避免选择 Word 临时文件。');
+      check(!names.has(f.name),'文件名重复，请用成员姓名区分后再添加。重复文件为 '+f.name);
+      names.add(f.name);size+=f.size;
+    }
+    check(size<=250*1024*1024,'文件总大小超过 250 MB，请先压缩文档中的图片。');
+    initial=root;members=next;listFiles();
+  }catch(e){error(e.message)}
+}
+for(const [id,btn,base] of [['base','bDrop',true],['members','mDrop',false]]){
+  const input=$(id),drop=$(btn);
+  drop.onclick=()=>input.click();
+  input.onchange=()=>{accept([...input.files],base);input.value=''};
+  drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};
+  drop.ondragleave=()=>drop.classList.remove('over');
+  drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');accept([...e.dataTransfer.files],base)};
+}
+for(const name of ['dragover','drop'])window.addEventListener(name,e=>e.preventDefault());
+$('clear').onclick=()=>{initial=null;members=[];listFiles()};
+function displayText(value,other,isNew){
+  const box=el('div',null,'words');
+  if(other===null||!value||value===other)box.textContent=value;
+  else{
+    const {i,j}=span(value,other);
+    box.append(value.slice(0,i),el('mark',value.slice(i,j),isNew?'new':''),value.slice(j));
+  }
+  return box;
+}
+function pending(t){return t.chosen===null||(t.chosen===-2&&!t.manual.trim())}
+function refresh(){
+  const missing=model.tasks.filter(pending).length;
+  $('progress').textContent=missing?'还有 '+missing+' 处待确认':model.tasks.length?'将采用 '+model.tasks.filter(t=>option(t)).length+' 处修改，其余保留初稿。':'没有可写入的正文修改。';
+  $('save').disabled=!!missing||!model.tasks.length;
+  $('next').hidden=!missing;
+  $('log').disabled=!!missing;
+}
+function card(t,idx){
+  const box=el('div',null,'card'),heading=el('h3'),tag=el('span',null,'tag');
+  box.id='task'+idx;
+  const update=()=>{
+    tag.className='tag'+(pending(t)?' warn':'');
+    tag.textContent=pending(t)?'待确认':t.chosen===-1?'保留初稿':t.review?'已确认':t.merged&&t.chosen===0?'段内合并':'已选择';
+  };
+  update();heading.append(tag,t.type+' · '+t.loc);box.append(heading);
+  const original=t.lines.length?showLines(t.lines):'（此处不新增段落）';
+  function pick(id,title,value){
+    const label=el('label',null,'choice'),radio=el('input'),info=el('div');
+    radio.type='radio';radio.name='t'+idx;radio.checked=t.chosen===id;
+    info.append(el('small',title));
+    let field;
+    const selected=()=>{radio.checked=true;t.chosen=id;update();refresh()};
+    radio.onchange=()=>{if(radio.checked){selected();if(field)field.focus()}};
+    if(id===-2){
+      field=el('textarea');field.rows=3;field.value=t.manual;
+      field.placeholder='在这里写入最终段落';
+      field.setAttribute('aria-label','手动改写 '+t.loc);
+      field.onfocus=selected;
+      field.oninput=()=>{t.manual=field.value.replace(/[\r\n\t]+/g,' ');selected()};
+      info.append(field);
+    }else info.append(displayText(value,t.single?(id===-1?showLines(t.choices[0].lines):original):null,id!==-1));
+    label.append(radio,info);box.append(label);
+  }
+  pick(-1,'保留初稿',original);
+  t.choices.forEach((c,k)=>pick(k,c.names.join('、'),showLines(c.lines)));
+  if(t.single){
+    t.manual=t.choices[0].lines[0];
+    const edit=el('details');edit.append(el('summary','手动改写此段（换行将转为空格）'));
+    pick(-2,'采用下方文字',null);edit.append(box.lastElementChild);box.append(edit);
+  }
+  return box;
+}
+function render(){
+  const {tasks,warnings}=model,n=tasks.filter(t=>t.review).length;
+  $('results').hidden=false;$('review').replaceChildren();$('auto').replaceChildren();
+  $('stats').textContent='共 '+tasks.length+' 处变化，自动合并 '+(tasks.length-n)+' 处，需要确认 '+n+' 处。正文块按段落和整张表格依次计数。';
+  $('warnings').hidden=!warnings.length;$('warnings').replaceChildren();
+  if(warnings.length){
+    const d=el('details'),ul=el('ul');d.open=true;
+    for(const w of warnings)ul.append(el('li',w));
+    d.append(el('summary',warnings.length+' 条核对提示，以下内容请在原文件中检查'),ul);
+    $('warnings').append(d);
+  }
+  $('autoList').hidden=tasks.length===n;
+  $('autoList').open=false;
+  $('autoTitle').textContent='查看或调整自动合并的修改（'+(tasks.length-n)+'）';
+  tasks.forEach((t,i)=>$(t.review?'review':'auto').append(card(t,i)));
+  refresh();$('results').scrollIntoView({block:'start'});
+}
+$('next').onclick=()=>{
+  const idx=model.tasks.findIndex(pending);
+  if(idx<0)return;
+  if(!model.tasks[idx].review)$('autoList').open=true;
+  $('task'+idx).scrollIntoView({block:'center'});
+};
+$('compare').onclick=async()=>{
+  if(!initial||!members.length||busy)return;
+  busy=true;error('');error('','saveError');$('results').hidden=true;$('picker').inert=true;
+  try{
+    const b=await loadDoc(initial,true),others=[];
+    for(const f of members){
+      $('compare').textContent='正在对比 '+(others.length+1)+' / '+members.length;
+      others.push(await loadDoc(f,false));
+    }
+    model=plan(b,others);render();
+  }catch(e){error(e.message)}
+  finally{busy=false;$('picker').inert=false;$('compare').textContent='开始对比 →'}
+};
+function download(blob,suffix){
+  const a=el('a');a.href=URL.createObjectURL(blob);a.download=initial.name.replace(/\.docx$/i,'')+suffix;
+  document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
+}
+$('save').onclick=()=>{
+  try{error('','saveError');download(produce(model),'_汇总稿.docx')}
+  catch(e){error(e.message,'saveError')}
+};
+$('log').onclick=()=>{
+  const lines=['小组报告修改清单','初稿　'+initial.name,'成员稿　'+members.map(f=>f.name).join('、'),'范围　正文和结构未变的表格文字。格式与复杂对象请对照原件核查。','',...model.warnings];
+  for(const t of model.tasks){
+    const v=option(t);
+    lines.push('',t.loc+'　'+t.type,'初稿　'+(t.lines.length?showLines(t.lines):'（无）'));
+    for(const c of t.choices)lines.push(c.names.join('、')+'　'+showLines(c.lines));
+    lines.push('决定　'+(v?v.names.join('、'):'保留初稿'));
+    if(t.chosen===-2)lines.push(t.manual);
+  }
+  download(new Blob(['\ufeff',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}),'_修改清单.txt');
+};
+listFiles();
+</script>
+</html>
