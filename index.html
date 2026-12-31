@@ -27,6 +27,14 @@ h3{font-size:15px}
 .step,.tag{display:inline-block;color:var(--teal);background:#e6f4ef;font-size:12px;line-height:23px;padding:0 9px;border-radius:6px;margin-right:8px;font-weight:600}
 .step{padding:0 7px}
 button,textarea{font:inherit}
+header .tools{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+.locale{display:flex;align-items:center;position:relative;color:var(--teal)}
+.locale svg{position:absolute;left:10px;width:17px;height:17px;pointer-events:none}
+#lang{cursor:pointer;font-weight:500;font-family:inherit;font-size:14px;color:var(--ink);background:white;border:1px solid #adc6be;border-radius:9px;padding:8px 10px 8px 34px;min-height:38px}
+#lang:hover{border-color:var(--teal)}
+:lang(en) h1{letter-spacing:-.025em}
+@media(max-width:620px){header .tools{display:contents}header .badge{order:1;width:100%}header .brand{gap:6px}header .locale{margin-left:auto}header .right{width:auto}.right{max-width:100%}.right button{max-width:100%}.row>*{min-width:0}}
+@media(max-width:420px){.actions .right button:not(.plain){flex:1 0 auto}}
 button,summary,input{cursor:pointer}
 button{background:white;color:var(--teal);font-size:14px;font-weight:600;justify-content:center;border:1px solid var(--line);border-radius:9px;padding:9px 15px}
 button:hover:not(:disabled),.drop.over{border-color:var(--teal);background:#effaf6}
@@ -73,53 +81,183 @@ footer{margin:24px 0 42px}
 <symbol id="docs" viewBox="0 0 24 24"><path d="M8 2h9l4 4v12H8z M17 2v5h4 M4 6v16h13 M12 12h5 M14.5 9.5v5"/></symbol>
 <symbol id="lock" viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3 M12 14v3"/></symbol>
 </svg>
-<header><div class="brand"><span class="logo"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#merge"/></svg></span>报告合并助手</div>
-<div class="badge"><svg fill="none" stroke="currentColor" stroke-width="1.7"><use href="#lock"/></svg>仅在本机处理</div></header>
+<header><div class="brand"><span class="logo"><svg fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><use href="#merge"/></svg></span><span data-msg="brand">报告合并助手</span></div>
+<div class="tools"><div class="badge"><svg fill="none" stroke="currentColor" stroke-width="1.7"><use href="#lock"/></svg><span data-msg="private">仅在本机处理</span></div>
+<label class="locale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.5" ry="10"/><path d="M2 12h20"/></svg>
+<select id="lang" aria-label="界面语言">
+<option lang="zh-CN" value="zh-CN">简体中文</option>
+<option lang="en" value="en">English</option>
+<option lang="zh-TW" value="zh-TW">繁體中文</option>
+</select></label></div></header>
 <main>
-<h1>把小组修改合成一份 Word 报告</h1>
-<p>每份成员稿都与初稿比较。独立修改自动合并，有分歧的地方由你决定。</p>
+<h1><span data-msg="title">把小组修改合成一份 Word 报告</span></h1>
+<p><span data-msg="intro">每份成员稿都与初稿比较。独立修改自动合并，有分歧的地方由你决定。</span></p>
 <section class="panel" id="picker">
 <div class="grid">
-<div><h3><span class="step">1</span>共同初稿</h3>
+<div><h3><span class="step">1</span><span data-msg="base">共同初稿</span></h3>
 <input hidden type="file" id="base" accept=".docx">
-<button class="drop" id="bDrop"><svg fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"><use href="#doc"/></svg><span>选择或拖入初稿</span><small>一份原始 .docx 文件</small></button>
+<button class="drop" id="bDrop"><svg fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"><use href="#doc"/></svg><span><span data-msg="baseDrop">选择或拖入初稿</span></span><small><span data-msg="baseHint">一份原始 .docx 文件</span></small></button>
 <div id="bList"></div></div>
-<div><h3><span class="step">2</span>成员修改稿</h3>
+<div><h3><span class="step">2</span><span data-msg="members">成员修改稿</span></h3>
 <input hidden type="file" id="members" multiple accept=".docx">
-<button class="drop" id="mDrop"><svg fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"><use href="#docs"/></svg><span>选择或拖入成员稿</span><small>可多选，也可以分次添加</small></button>
+<button class="drop" id="mDrop"><svg fill="none" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"><use href="#docs"/></svg><span><span data-msg="membersDrop">选择或拖入成员稿</span></span><small><span data-msg="membersHint">可多选，也可以分次添加</span></small></button>
 <div id="mList"></div></div>
 </div>
 <div class="row actions"><small id="count">请使用基于同一初稿的完整报告，建议用成员姓名命名。</small>
-<div class="right"><button class="plain" id="clear">清空</button><button class="primary" disabled id="compare">开始对比 <span aria-hidden="true">→</span></button></div></div>
+<div class="right"><button class="plain" id="clear"><span data-msg="clear">清空</span></button><button class="primary" disabled id="compare"><span data-msg="compare">开始对比</span></button></div></div>
 <div id="error" hidden class="notice error" role="alert"></div>
 </section>
 <section id="results" class="panel" hidden>
-<div class="row"><div><h2>核对修改</h2><p id="stats" role="status"></p></div><button id="next">查看下一处待确认</button></div>
+<div class="row"><div><h2><span data-msg="review">核对修改</span></h2><p id="stats" role="status"></p></div><button id="next"><span data-msg="next">查看下一处待确认</span></button></div>
 <div id="warnings" class="notice" hidden></div>
 <div id="review"></div>
 <details id="autoList"><summary id="autoTitle"></summary><div id="auto"></div></details>
-<div class="row actions"><small id="progress" role="status"></small><div class="right"><button id="log">下载修改清单</button><button class="primary" id="save">下载汇总稿</button></div></div>
+<div class="row actions"><small id="progress" role="status"></small><div class="right"><button id="log"><span data-msg="log">下载修改清单</span></button><button class="primary" id="save"><span data-msg="save">下载汇总稿</span></button></div></div>
 <div id="saveError" hidden class="notice error" role="alert"></div>
 </section>
-<details open><summary>适用范围与注意事项</summary>
+<details open><summary><span data-msg="about">适用范围与注意事项</span></summary>
 <ul>
-<li>支持正文文字的增删改，以及结构相同的表格单元格文字。删除整段和冲突需要确认。同一位置新增多段时，可按文件列表顺序全部保留。调整文件列表会重新开始核对。</li>
-<li>沿用初稿的排版，新增段落尽量保留原稿中的字体与样式。仅改变格式的操作不会合并。请在 Word 中检查编号、目录、分页和引用。</li>
-<li>图片、公式、域、超链接、批注、页眉页脚、脚注等复杂内容以初稿为准，相关变动可能无法识别。请单独核对。含未处理修订的文档请先在副本中接受或拒绝修订。</li>
-<li>仅处理未加密的 .docx 文件。请使用新版 Chrome 或 Edge。关闭页面后不保留文件，下载的汇总稿和清单由你保存。</li>
+<li><span data-msg="help1">支持正文文字的增删改，以及结构相同的表格单元格文字。删除整段和冲突需要确认。同一位置新增多段时，可按文件列表顺序全部保留。调整文件列表会重新开始核对。</span></li>
+<li><span data-msg="help2">沿用初稿的排版，新增段落尽量保留原稿中的字体与样式。仅改变格式的操作不会合并。请在 Word 中检查编号、目录、分页和引用。</span></li>
+<li><span data-msg="help3">图片、公式、域、超链接、批注、页眉页脚、脚注等复杂内容以初稿为准，相关变动可能无法识别。请单独核对。含未处理修订的文档请先在副本中接受或拒绝修订。</span></li>
+<li><span data-msg="help4">仅处理未加密的 .docx 文件。请使用新版 Chrome 或 Edge。关闭页面后不保留文件，下载的汇总稿和清单由你保存。</span></li>
 </ul></details>
-<footer>原件始终保留。建议提交前在 Word 中通读汇总稿。</footer>
+<footer><span data-msg="footer">原件始终保留。建议提交前在 Word 中通读汇总稿。</span></footer>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
+// Only translate interface strings. Never use document or file text as a message key.
+const languages=['zh-CN','en','zh-TW'];
+const messages={
+  brand: ["报告合并助手", "Report Merger", "報告合併助手"],
+  private: ["仅在本机处理", "Files stay on this device", "僅在本機處理"],
+  title: ["把小组修改合成一份 Word 报告", "Merge your team’s edits into one Word report", "將小組修改合併成一份 Word 報告"],
+  intro: ["每份成员稿都与初稿比较。独立修改自动合并，有分歧的地方由你决定。", "Compare each revision with the original. Independent edits merge automatically. You decide how to resolve conflicts.", "每份成員稿都會與初稿比對。獨立修改自動合併，有分歧的地方由你決定。"],
+  base: ["共同初稿", "Original report", "共同初稿"],
+  baseDrop: ["选择或拖入初稿", "Choose or drop the original", "選擇或拖入初稿"],
+  baseHint: ["一份原始 .docx 文件", "One original .docx file", "一份原始 .docx 檔案"],
+  members: ["成员修改稿", "Team revisions", "成員修改稿"],
+  membersDrop: ["选择或拖入成员稿", "Choose or drop revisions", "選擇或拖入成員稿"],
+  membersHint: ["可多选，也可以分次添加", "Add multiple .docx files at once or in batches", "可多選，也可以分次加入"],
+  clear: ["清空", "Clear", "清除"],
+  compare: ["开始对比", "Compare", "開始比對"],
+  review: ["核对修改", "Review changes", "核對修改"],
+  next: ["查看下一处待确认", "Next unresolved change", "下一處待確認"],
+  log: ["下载修改清单", "Download change log", "下載修改清單"],
+  save: ["下载汇总稿", "Download merged report", "下載合併稿"],
+  about: ["适用范围与注意事项", "What the tool supports", "適用範圍與注意事項"],
+  help1: ["支持正文文字的增删改，以及结构相同的表格单元格文字。删除整段和冲突需要确认。同一位置新增多段时，可按文件列表顺序全部保留。调整文件列表会重新开始核对。", "You can merge body text and cell text in tables with the same structure. Review conflicts and whole-paragraph deletions. If several people add paragraphs at the same spot, you can keep them all in file order. Changing the file list resets your review.", "支援內文文字的增刪修改，以及結構相同的表格儲存格文字。刪除整段和衝突需要確認。在同一位置新增多段時，可依檔案清單順序全部保留。調整檔案清單會重新開始核對。"],
+  help2: ["沿用初稿的排版，新增段落尽量保留原稿中的字体与样式。仅改变格式的操作不会合并。请在 Word 中检查编号、目录、分页和引用。", "The merged report uses the original layout and keeps the styling of added paragraphs where possible. Formatting-only changes are skipped. Check numbering, the table of contents, page breaks and citations in Word.", "沿用初稿的排版，新增段落盡量保留原稿中的字型與樣式。僅變更格式的操作不會合併。請在 Word 中檢查編號、目錄、分頁和引用。"],
+  help3: ["图片、公式、域、超链接、批注、页眉页脚、脚注等复杂内容以初稿为准，相关变动可能无法识别。请单独核对。含未处理修订的文档请先在副本中接受或拒绝修订。", "Images, equations, fields, links, comments, headers, footers and footnotes stay as they were in the original. Check these separately. If a document has tracked changes, accept or reject them in a copy first.", "圖片、公式、功能變數、超連結、註解、頁首、頁尾、註腳等複雜內容以初稿為準，相關變動可能無法辨識。請單獨核對。若文件有未處理的修訂，請先在副本中接受或拒絕修訂。"],
+  help4: ["仅处理未加密的 .docx 文件。请使用新版 Chrome 或 Edge。关闭页面后不保留文件，下载的汇总稿和清单由你保存。", "Use unencrypted .docx files in a recent version of Chrome or Edge. Download the merged report and change log before closing the page. The tool does not store your files.", "僅處理未加密的 .docx 檔案。請使用新版 Chrome 或 Edge。關閉網頁後不保留檔案，請先下載合併稿和修改清單。"],
+  footer: ["原件始终保留。建议提交前在 Word 中通读汇总稿。", "Your originals stay intact. Read through the merged report in Word before submitting it.", "原始檔案會保留。建議提交前在 Word 中通讀合併稿。"],
+  language: ["界面语言", "Interface language", "介面語言"],
+  hint: ["请使用基于同一初稿的完整报告，建议用成员姓名命名。", "Use full copies of the same original. Name each revision after its author.", "請使用以同一份初稿為基礎的完整報告，建議用成員姓名命名。"],
+  count: ["已选 {0} 份初稿和 {1} 份成员稿。", "Originals selected: {0} · Revisions: {1}", "已選 {0} 份初稿和 {1} 份成員稿。"],
+  remove: ["移除 {0}", "Remove {0}", "移除 {0}"],
+  comparing: ["正在对比 {0} / {1}", "Comparing {0} of {1}", "正在比對 {0} / {1}"],
+  bad: ["文件不是有效的 Word 文档，或已加密。请另存为普通 .docx。", "Invalid or encrypted Word document. Save a new copy as an unencrypted .docx file.", "檔案不是有效的 Word 文件，或已加密。請另存為一般 .docx 檔。"],
+  large: ["暂不支持超大型或分卷文件。", "Very large or multi-part archives are not supported.", "暫不支援超大型或分割壓縮檔。"],
+  macro: ["不处理带宏或带数字签名的文件。", "Files with macros or digital signatures are not supported.", "不處理含巨集或數位簽章的檔案。"],
+  split: ["正文过大，请拆分报告后再试。", "The document body is too large. Split the report and try again.", "內文過大，請拆分報告後再試。"],
+  browser: ["请用新版 Chrome 或 Edge 打开本工具。", "Open this tool in a recent version of Chrome or Edge.", "請用新版 Chrome 或 Edge 開啟此工具。"],
+  length: ["压缩包长度异常。", "Invalid archive size.", "壓縮檔大小異常。"],
+  incomplete: ["压缩包不完整。", "The archive is incomplete.", "壓縮檔不完整。"],
+  crc: ["文件校验失败。", "The file failed its integrity check.", "檔案驗證失敗。"],
+  parse: ["无法读取正文。请用 Word 另存为标准 .docx 文件。", "Cannot read the document body. Save a standard .docx copy in Word.", "無法讀取內文。請用 Word 另存為標準 .docx 檔。"],
+  track: ["有未处理的修订。请在副本中接受或拒绝修订后再导入。", "This document has tracked changes. Accept or reject them in a copy before importing it.", "有未處理的修訂。請在副本中接受或拒絕修訂後再匯入。"],
+  limit: ["正文为空或超过 4500 个正文段落和表格，请分章处理。", "The document body is empty or exceeds 4,500 paragraphs and tables. Try one chapter at a time.", "內文為空或超過 4500 個段落和表格，請分章處理。"],
+  one: ["初稿只能选择一份。", "Choose just one original report.", "初稿只能選擇一份。"],
+  many: ["一次最多对比 30 份成员稿。", "Compare up to 30 revisions at a time.", "一次最多比對 30 份成員稿。"],
+  format: ["请选择 .docx 文件，避免选择 Word 临时文件。", "Choose a .docx file and avoid temporary Word files.", "請選擇 .docx 檔案，避免選取 Word 暫存檔。"],
+  dup: ["文件名重复，请用成员姓名区分后再添加。重复文件为 {0}", "Duplicate filename: {0}. Rename the files to identify their authors.", "檔名重複，請用成員姓名區分後再加入。重複的檔案為 {0}"],
+  size: ["文件总大小超过 250 MB，请先压缩文档中的图片。", "The files exceed 250 MB in total. Compress the images in the documents first.", "檔案總大小超過 250 MB，請先壓縮文件中的圖片。"],
+  verify: ["{0} 写入后校验失败，请核对。", "Could not verify the saved text at {0}. Please check this change.", "{0} 寫入後驗證失敗，請核對。"],
+  empty: ["（空段落）", "(Empty paragraph)", "（空段落）"],
+  deleteText: ["（删除这段内容）", "(Delete this text)", "（刪除這段內容）"],
+  after: ["第 {0} 个正文块后", "After block {0}", "第 {0} 個內文區塊後"],
+  start: ["文档开头", "Start of document", "文件開頭"],
+  block: ["正文第 {0} 块", "Block {0}", "內文第 {0} 塊"],
+  cell: ["表格第 {0} 行第 {1} 格", "Table row {0}, cell {1}", "表格第 {0} 列第 {1} 格"],
+  para: ["第 {0} 段", "Paragraph {0}", "第 {0} 段"],
+  unchanged: ["没有识别到正文文字变化。", "No changes to body text detected.", "未偵測到內文文字變化。"],
+  different: ["这份文件与初稿相差较大，请确认它是基于同一初稿的完整报告。相关修改需要逐项确认。", "This file differs substantially from the original. Check that it is a full revision of the same report and review each change.", "這份檔案與初稿相差較大，請確認它是以同一份初稿為基礎的完整報告。相關修改需要逐項確認。"],
+  resources: ["图片、页眉页脚、批注或链接等资源有差异，仍沿用初稿，请单独核对。", "Images, headers, footers, comments, links or other resources differ. The originals were kept. Check these separately.", "圖片、頁首、頁尾、註解或連結等資源有差異，仍沿用初稿，請單獨核對。"],
+  table: ["表格结构有变化，未合并此表，请核对原文件。", "Table structure changed. This table was skipped. Check the source file.", "表格結構有變化，未合併此表，請核對原始檔案。"],
+  complex: ["含复杂内容，保留初稿。请核对 {0}", "Complex content detected. The original was kept. Check {0}.", "含複雜內容，保留初稿。請核對 {0}"],
+  objects: ["含复杂对象、自动编号或表格结构变化，已保留初稿。请对照成员稿手动处理。", "Complex objects, automatic numbering or a table structure change detected. The original was kept. Check the revisions manually.", "含複雜物件、自動編號或表格結構變化，已保留初稿。請對照成員稿手動處理。"],
+  insert: ["新增", "Addition", "新增"],
+  delete: ["删除", "Deletion", "刪除"],
+  edit: ["修改", "Edit", "修改"],
+  restructure: ["调整段落", "Paragraph changes", "調整段落"],
+  combine: ["合并各处修改", "Combine independent edits", "合併各處修改"],
+  all: ["全部保留（按文件列表顺序）", "Keep all in file order", "全部保留（依檔案清單順序）"],
+  manual: ["手动改写", "Custom edit", "手動改寫"],
+  remaining: ["还有 {0} 处待确认", "Still to review: {0}", "還有 {0} 處待確認"],
+  accepted: ["将采用 {0} 处修改，其余保留初稿。", "Changes to apply: {0}. All other text stays as in the original.", "將採用 {0} 處修改，其餘保留初稿。"],
+  none: ["没有可写入的正文修改。", "No body text changes to apply.", "沒有可寫入的內文修改。"],
+  pending: ["待确认", "Needs review", "待確認"],
+  keep: ["保留初稿", "Keep original", "保留初稿"],
+  done: ["已确认", "Confirmed", "已確認"],
+  inline: ["段内合并", "Merged in paragraph", "段內合併"],
+  selected: ["已选择", "Selected", "已選擇"],
+  noInsert: ["（此处不新增段落）", "(Do not add paragraphs here)", "（此處不新增段落）"],
+  placeholder: ["在这里写入最终段落", "Enter the final paragraph here", "在這裡輸入最終段落"],
+  rewrite: ["手动改写此段（换行将转为空格）", "Edit this paragraph manually (line breaks become spaces)", "手動改寫此段（換行將轉為空格）"],
+  use: ["采用下方文字", "Use the text below", "採用下方文字"],
+  stats: ["共 {0} 处变化，自动合并 {1} 处，需要确认 {2} 处。正文块按段落和整张表格依次计数。", "Total changes: {0} · Auto-merged: {1} · For review: {2}. Each paragraph or table counts as one block.", "共 {0} 處變化，自動合併 {1} 處，需要確認 {2} 處。每個段落或整張表格算作一個區塊。"],
+  warnings: ["{0} 条核对提示，以下内容请在原文件中检查", "Check the following items in the source files ({0})", "{0} 則核對提示，以下內容請在原始檔案中檢查"],
+  auto: ["查看或调整自动合并的修改（{0}）", "Review or adjust automatic merges ({0})", "查看或調整自動合併的修改（{0}）"],
+  docSuffix: ["_汇总稿.docx", "_merged.docx", "_合併稿.docx"],
+  logSuffix: ["_修改清单.txt", "_changes.txt", "_修改清單.txt"],
+  logTitle: ["小组报告修改清单", "Report change log", "小組報告修改清單"],
+  original: ["初稿", "Original", "初稿"],
+  revision: ["成员稿", "Revisions", "成員稿"],
+  scope: ["范围　正文和结构未变的表格文字。格式与复杂对象请对照原件核查。", "Scope: body text and text in tables with unchanged structure. Check formatting and complex objects against the originals.", "範圍　內文和結構未變的表格文字。格式與複雜物件請對照原始檔案核查。"],
+  absent: ["（无）", "(None)", "（無）"],
+  decision: ["决定", "Decision", "決定"]
+};
+let locale=0;
+function tr(key,...args){
+  return messages[key][locale].replace(/\{(\d+)\}/g,(_,i)=>args[i]);
+}
+const joinNames=names=>names.join(locale===1?', ':'、');
+const choiceName=c=>c.label?tr(c.label):joinNames(c.names);
+const logLine=(k,value)=>tr(k)+(locale===1?': ':'　')+value;
+const languageKey='word-report-merger.locale';
+function startLanguage(){
+  try{
+    const saved=localStorage.getItem(languageKey);
+    if(languages.includes(saved))return saved;
+  }catch{}
+  const lang=navigator.language;
+  return /^zh-(Hant|TW|HK|MO)/i.test(lang)?'zh-TW':/^zh/i.test(lang)?'zh-CN':'en';
+}
+function setLanguage(code){
+  locale=languages.indexOf(code);
+  document.documentElement.lang=code;
+  $('lang').value=code;
+  $('lang').setAttribute('aria-label',tr('language'));
+  document.title=tr('brand')+' · Word';
+  document.querySelectorAll('[data-msg]').forEach(n=>n.textContent=tr(n.dataset.msg));
+  $('compare').textContent=tr('compare')+' →';
+  drawFiles();
+  for(const id of ['error','saveError'])if($(id).issue)error($(id).issue,id);
+  if(model&&!$('results').hidden)render(true);
+}
 function el(tag,txt,cls){
   const n=document.createElement(tag);
   if(txt!=null)n.textContent=txt;
   if(cls)n.className=cls;
   return n;
 }
-function check(ok,msg){if(!ok)throw Error(msg)}
+function issue(key,...args){
+  const e=Error(tr(key,...args));
+  e.localized=()=>tr(key,...args);
+  return e;
+}
+function check(ok,key,...args){if(!ok)throw issue(key,...args)}
 // Read ordinary DOCX archives. Preserve compressed bytes for all untouched parts.
 const enc=new TextEncoder(), dec=new TextDecoder(), MAIN='word/document.xml';
 const crcTable=Uint32Array.from({length:256},(_,v)=>{
@@ -134,12 +272,12 @@ function crc32(a){
 function unzip(bytes){
   const v=new DataView(bytes.buffer,bytes.byteOffset,bytes.length);
   const u16=i=>v.getUint16(i,true),u32=i=>v.getUint32(i,true);
-  const bad='文件不是有效的 Word 文档，或已加密。请另存为普通 .docx。';
+  const bad='bad';
   let end=bytes.length-22;
   while(end>=Math.max(0,bytes.length-65557)&&u32(end)!==0x06054b50)end--;
   check(end>=0&&u32(end)===0x06054b50,bad);
   let at=u32(end+16),count=u16(end+10);
-  check(count<10000&&u16(end+4)===0,'暂不支持超大型或分卷文件。');
+  check(count<10000&&u16(end+4)===0,'large');
   const entries=new Map();
   for(let k=0;k<count;k++){
     check(u32(at)===0x02014b50,bad);
@@ -152,27 +290,27 @@ function unzip(bytes){
     at+=46+n+u16(at+30)+u16(at+32);
   }
   check(entries.has(MAIN)&&entries.has('[Content_Types].xml'),bad);
-  check(![...entries.keys()].some(k=>/vbaProject\.bin|^_xmlsignatures\//i.test(k)),'不处理带宏或带数字签名的文件。');
+  check(![...entries.keys()].some(k=>/vbaProject\.bin|^_xmlsignatures\//i.test(k)),'macro');
   return entries;
 }
 async function inflate(e){
-  check(e.size<=24*1024*1024,'正文过大，请拆分报告后再试。');
+  check(e.size<=24*1024*1024,'split');
   let bytes=e.data;
   if(e.method===8){
     let stream;
-    try{stream=new DecompressionStream('deflate-raw')}catch{throw Error('请用新版 Chrome 或 Edge 打开本工具。')}
+    try{stream=new DecompressionStream('deflate-raw')}catch{throw issue('browser')}
     const reader=new Blob([bytes]).stream().pipeThrough(stream).getReader();
     bytes=new Uint8Array(e.size);
     let offset=0;
     for(;;){
       const {value,done}=await reader.read();
       if(done)break;
-      check(offset+value.length<=bytes.length,'压缩包长度异常。');
+      check(offset+value.length<=bytes.length,'length');
       bytes.set(value,offset); offset+=value.length;
     }
-    check(offset===e.size,'压缩包不完整。');
+    check(offset===e.size,'incomplete');
   }
-  check(bytes.length===e.size&&crc32(bytes)===e.crc,'文件校验失败。');
+  check(bytes.length===e.size&&crc32(bytes)===e.crc,'crc');
   return bytes;
 }
 function zip(entries,xml){
@@ -230,7 +368,7 @@ function block(n){
 }
 function parseXML(str){
   const doc=new DOMParser().parseFromString(str,'application/xml');
-  check(!doc.doctype&&!doc.getElementsByTagName('parsererror').length&&has(doc,'body'),'无法读取正文。请用 Word 另存为标准 .docx 文件。');
+  check(!doc.doctype&&!doc.getElementsByTagName('parsererror').length&&has(doc,'body'),'parse');
   return doc;
 }
 function blocks(doc){return Array.from(all(doc,'body')[0].children).filter(x=>x.localName!=='sectPr').map(block)}
@@ -241,13 +379,13 @@ async function loadDoc(file,keep){
     const str=raw[0]===255&&raw[1]===254?new TextDecoder('utf-16le').decode(raw):dec.decode(raw);
     const doc=parseXML(str);
     check(!['ins','del','moveFrom','moveTo','pPrChange','rPrChange','tblPrChange','trPrChange','tcPrChange','sectPrChange'].some(t=>has(doc,t)),
-      '有未处理的修订。请在副本中接受或拒绝修订后再导入。');
+      'track');
     const list=blocks(doc);
-    check(list.length&&list.length<=4500,'正文为空或超过 4500 个正文段落和表格，请分章处理。');
+    check(list.length&&list.length<=4500,'limit');
     const resources=new Map();
     for(const [k,e] of entries)if(/^word\/(media\/|charts\/|embeddings\/|(?:header|footer|footnotes|endnotes|comments)\w*\.xml$|_rels\/document\.xml\.rels$)/i.test(k))resources.set(k,e.crc);
     return {name:file.name,list,resources,entries:keep?entries:null,doc:keep?doc:null};
-  }catch(e){throw Error(file.name+' · '+e.message)}
+  }catch(e){e.sourceFile=file.name;throw e}
 }
 // Weighted longest common subsequence. Stable Word paragraph IDs help align edits.
 function anchors(a,b){
@@ -321,21 +459,22 @@ function combine(str,choices){
   }
   return edits;
 }
-const showLines=lines=>lines.length?lines.map(x=>x||'（空段落）').join('\n'):'（删除这段内容）';
-const label=(i,j)=>i===j?(i?'第 '+i+' 个正文块后':'文档开头'):j===i+1?'正文第 '+(i+1)+' 块':'正文第 '+(i+1)+'–'+j+' 块';
+const showLines=lines=>lines.length?lines.map(x=>x||tr('empty')).join('\n'):tr('deleteText');
+// Render locations and warnings lazily so switching languages never repeats a merge.
+const label=(i,j)=>()=>i===j?(i?tr('after',i):tr('start')):tr('block',j===i+1?i+1:(i+1)+'–'+j);
 function plan(base,others){
   const a=base.list, warnings=new Set(),tasks=[],edits=[],uncertain=new Set();
   for(const m of others){
     const diff=differences(a,m.list,m.name);
     edits.push(...diff);
-    if(!diff.length)warnings.add(m.name+' · 没有识别到正文文字变化。');
+    if(!diff.length)warnings.add(()=>m.name+' · '+tr('unchanged'));
     if(a.length>=4&&(m.list.length<a.length*0.6||diff.reduce((sum,x)=>sum+x.j-x.i,0)>=a.length*0.8)){
       uncertain.add(m.name);
-      warnings.add(m.name+' · 这份文件与初稿相差较大，请确认它是基于同一初稿的完整报告。相关修改需要逐项确认。');
+      warnings.add(()=>m.name+' · '+tr('different'));
     }
     const keys=new Set([...base.resources.keys(),...m.resources.keys()]);
     if([...keys].some(k=>base.resources.get(k)!==m.resources.get(k)))
-      warnings.add(m.name+' · 图片、页眉页脚、批注或链接等资源有差异，仍沿用初稿，请单独核对。');
+      warnings.add(()=>m.name+' · '+tr('resources'));
   }
   function add(loc,old,variants,target,force=false){
     const lines=old.map(x=>x.text),choices=[];
@@ -348,14 +487,14 @@ function plan(base,others){
     }
     if(!choices.length)return;
     const single=old.length===1&&choices.every(c=>c.lines.length===1);
-    const type=!old.length?'新增':choices.every(c=>!c.lines.length)?'删除':single?'修改':'调整段落';
+    const type=!old.length?'insert':choices.every(c=>!c.lines.length)?'delete':single?'edit':'restructure';
     const merged=single&&choices.length>1?combine(lines[0],choices):null;
-    if(merged)choices.unshift({names:['合并各处修改'],lines:[patched(lines[0],merged)],changes:merged});
-    const review=force||variants.some(v=>uncertain.has(v.who))||type==='删除'||type==='调整段落'||(!merged&&choices.length>1);
+    if(merged)choices.unshift({label:'combine',lines:[patched(lines[0],merged)],changes:merged});
+    const review=force||variants.some(v=>uncertain.has(v.who))||type==='delete'||type==='restructure'||(!merged&&choices.length>1);
     if(!old.length&&choices.length>1){
-      choices.unshift({names:['全部保留（按文件列表顺序）'],items:choices.flatMap(c=>c.items),lines:choices.flatMap(c=>c.lines)});
+      choices.unshift({label:'all',items:choices.flatMap(c=>c.items),lines:choices.flatMap(c=>c.lines)});
     }
-    tasks.push({loc,lines,choices,target,review,type,merged:!!merged,single,chosen:review?null:0,manual:''});
+    tasks.push({loc,lines,choices,target,review,type,merged:!!merged,single,chosen:review?null:0,manual:null});
   }
   for(const g of groups(edits)){
     const {i,j}=g,old=a.slice(i,j),loc=label(i,j);
@@ -369,23 +508,23 @@ function plan(base,others){
       for(const e of [...list].reverse())items.splice(e.i-i,e.j-e.i,...e.items);
       return {who,items};
     });
-    const names=variants.map(x=>x.who).join('、');
+    const names=variants.map(x=>x.who);
     if(old.length===1&&old[0].kind==='table'){
       const table=old[0];
       const valid=variants.filter(v=>v.items.length===1&&v.items[0].regular&&table.regular&&v.items[0].shape===table.shape);
-      for(const v of variants)if(!valid.includes(v))warnings.add(v.who+' · '+loc+' 的表格结构有变化，未合并此表，请核对原文件。');
+      for(const v of variants)if(!valid.includes(v))warnings.add(()=>v.who+' · '+loc()+' · '+tr('table'));
       table.rows.forEach((row,r)=>row.forEach((cell,c)=>cell.forEach((p,d)=>{
         const list=valid.map(v=>({who:v.who,items:[v.items[0].rows[r][c][d]]})).filter(v=>v.items[0].text!==p.text);
         if(!list.length)return;
-        const where=loc+' · 表格第 '+(r+1)+' 行第 '+(c+1)+' 格'+(cell.length>1?' 第 '+(d+1)+' 段':'');
-        if(!p.safe||list.some(v=>!v.items[0].safe))warnings.add(where+' 含复杂内容，保留初稿。请核对 '+list.map(v=>v.who).join('、'));
+        const where=()=>loc()+' · '+tr('cell',r+1,c+1)+(cell.length>1?' · '+tr('para',d+1):'');
+        if(!p.safe||list.some(v=>!v.items[0].safe))warnings.add(()=>where()+' · '+tr('complex',joinNames(list.map(v=>v.who))));
         else add(where,[p],list,{i,j,r,c,d});
       })));
       continue;
     }
     const one=old.length===1&&variants.every(v=>v.items.length===1);
     if(![...old,...variants.flatMap(v=>v.items)].every(x=>x.kind==='p'&&(one?x.safe:x.plain))){
-      warnings.add(names+' · '+loc+' 含复杂对象、自动编号或表格结构变化，已保留初稿。请对照成员稿手动处理。');
+      warnings.add(()=>joinNames(names)+' · '+loc()+' · '+tr('objects'));
       continue;
     }
     const repeated=one&&old[0].text&&a.some((x,k)=>k!==i&&x.text===old[0].text);
@@ -431,7 +570,7 @@ function inserted(doc,p){
 }
 function option(t){
   if(t.chosen===null||t.chosen===-1)return null;
-  if(t.chosen===-2)return {names:['手动改写'],lines:[t.manual]};
+  if(t.chosen===-2)return {label:'manual',lines:[t.manual]};
   return t.choices[t.chosen];
 }
 function produce(model){
@@ -444,7 +583,7 @@ function produce(model){
       const p=r===undefined?list[i]:list[i].rows[r][c][d];
       const changes=v.changes||[span(p.text,v.lines[0])];
       for(const s of [...changes].reverse())writeSpan(p.n,s);
-      check(textOf(p.n)===v.lines[0],t.loc+' 写入后校验失败，请核对。');
+      check(textOf(p.n)===v.lines[0],'verify',t.loc());
     }else{
       const before=list[i]?.n||children(body,'sectPr')[0]||null;
       for(const p of v.items)body.insertBefore(inserted(doc,p),before);
@@ -457,38 +596,44 @@ function produce(model){
   return zip(model.base.entries,xml);
 }
 let initial=null,members=[],model=null,busy=false;
-function error(msg,id='error'){$(id).textContent=msg;$(id).hidden=!msg}
+function error(e,id='error'){
+  const box=$(id);box.issue=e;
+  box.textContent=e?(e.sourceFile?e.sourceFile+' · ':'')+(e.localized?e.localized():e.message||String(e)):'';
+  box.hidden=!e;
+}
 function listFiles(){
-  model=null;$('results').hidden=true;error('');
+  model=null;$('results').hidden=true;error('');drawFiles();
+}
+function drawFiles(){
   for(const [id,files] of [['bList',initial?[initial]:[]],['mList',members]]){
     const box=$(id);box.replaceChildren();
     files.forEach((f,i)=>{
       const item=el('div',null,'file'),del=el('button','×','plain');
-      del.setAttribute('aria-label','移除 '+f.name);
+      del.setAttribute('aria-label',tr('remove',f.name));
       del.onclick=()=>{if(busy)return;if(id==='bList')initial=null;else members.splice(i,1);listFiles()};
       item.append(el('span',f.name),del);box.append(item);
     });
   }
-  $('count').textContent=initial||members.length?'已选 '+(initial?1:0)+' 份初稿和 '+members.length+' 份成员稿。':'请使用基于同一初稿的完整报告，建议用成员姓名命名。';
+  $('count').textContent=initial||members.length?tr('count',initial?1:0,members.length):tr('hint');
   $('compare').disabled=!initial||!members.length;
   $('clear').disabled=!initial&&!members.length;
 }
 function accept(files,base){
   if(!files.length||busy)return;
   try{
-    check(!base||files.length===1,'初稿只能选择一份。');
+    check(!base||files.length===1,'one');
     const next=base?members:[...members,...files],root=base?files[0]:initial;
-    check(next.length<=30,'一次最多对比 30 份成员稿。');
+    check(next.length<=30,'many');
     const names=new Set();
     let size=0;
     for(const f of [root,...next].filter(Boolean)){
-      check(/\.docx$/i.test(f.name)&&!f.name.startsWith('~$'),'请选择 .docx 文件，避免选择 Word 临时文件。');
-      check(!names.has(f.name),'文件名重复，请用成员姓名区分后再添加。重复文件为 '+f.name);
+      check(/\.docx$/i.test(f.name)&&!f.name.startsWith('~$'),'format');
+      check(!names.has(f.name),'dup',f.name);
       names.add(f.name);size+=f.size;
     }
-    check(size<=250*1024*1024,'文件总大小超过 250 MB，请先压缩文档中的图片。');
+    check(size<=250*1024*1024,'size');
     initial=root;members=next;listFiles();
-  }catch(e){error(e.message)}
+  }catch(e){error(e)}
 }
 for(const [id,btn,base] of [['base','bDrop',true],['members','mDrop',false]]){
   const input=$(id),drop=$(btn);
@@ -512,7 +657,7 @@ function displayText(value,other,isNew){
 function pending(t){return t.chosen===null||(t.chosen===-2&&!t.manual.trim())}
 function refresh(){
   const missing=model.tasks.filter(pending).length;
-  $('progress').textContent=missing?'还有 '+missing+' 处待确认':model.tasks.length?'将采用 '+model.tasks.filter(t=>option(t)).length+' 处修改，其余保留初稿。':'没有可写入的正文修改。';
+  $('progress').textContent=missing?tr('remaining',missing):model.tasks.length?tr('accepted',model.tasks.filter(t=>option(t)).length):tr('none');
   $('save').disabled=!!missing||!model.tasks.length;
   $('next').hidden=!missing;
   $('log').disabled=!!missing;
@@ -522,10 +667,10 @@ function card(t,idx){
   box.id='task'+idx;
   const update=()=>{
     tag.className='tag'+(pending(t)?' warn':'');
-    tag.textContent=pending(t)?'待确认':t.chosen===-1?'保留初稿':t.review?'已确认':t.merged&&t.chosen===0?'段内合并':'已选择';
+    tag.textContent=pending(t)?tr('pending'):t.chosen===-1?tr('keep'):t.review?tr('done'):t.merged&&t.chosen===0?tr('inline'):tr('selected');
   };
-  update();heading.append(tag,t.type+' · '+t.loc);box.append(heading);
-  const original=t.lines.length?showLines(t.lines):'（此处不新增段落）';
+  update();heading.append(tag,tr(t.type)+' · '+t.loc());box.append(heading);
+  const original=t.lines.length?showLines(t.lines):tr('noInsert');
   function pick(id,title,value){
     const label=el('label',null,'choice'),radio=el('input'),info=el('div');
     radio.type='radio';radio.name='t'+idx;radio.checked=t.chosen===id;
@@ -535,39 +680,40 @@ function card(t,idx){
     radio.onchange=()=>{if(radio.checked){selected();if(field)field.focus()}};
     if(id===-2){
       field=el('textarea');field.rows=3;field.value=t.manual;
-      field.placeholder='在这里写入最终段落';
-      field.setAttribute('aria-label','手动改写 '+t.loc);
+      field.placeholder=tr('placeholder');
+      field.setAttribute('aria-label',tr('manual')+' · '+t.loc());
       field.onfocus=selected;
       field.oninput=()=>{t.manual=field.value.replace(/[\r\n\t]+/g,' ');selected()};
       info.append(field);
     }else info.append(displayText(value,t.single?(id===-1?showLines(t.choices[0].lines):original):null,id!==-1));
     label.append(radio,info);box.append(label);
   }
-  pick(-1,'保留初稿',original);
-  t.choices.forEach((c,k)=>pick(k,c.names.join('、'),showLines(c.lines)));
+  pick(-1,tr('keep'),original);
+  t.choices.forEach((c,k)=>pick(k,choiceName(c),showLines(c.lines)));
   if(t.single){
-    t.manual=t.choices[0].lines[0];
-    const edit=el('details');edit.append(el('summary','手动改写此段（换行将转为空格）'));
-    pick(-2,'采用下方文字',null);edit.append(box.lastElementChild);box.append(edit);
+    if(t.manual===null)t.manual=t.choices[0].lines[0];
+    const edit=el('details');edit.open=!!t.open;edit.ontoggle=()=>{if(edit.isConnected)t.open=edit.open};edit.append(el('summary',tr('rewrite')));
+    pick(-2,tr('use'),null);edit.append(box.lastElementChild);box.append(edit);
   }
   return box;
 }
-function render(){
+function render(switching=false){
+  const warningsOpen=$('warnings').querySelector('details')?.open??true;
   const {tasks,warnings}=model,n=tasks.filter(t=>t.review).length;
   $('results').hidden=false;$('review').replaceChildren();$('auto').replaceChildren();
-  $('stats').textContent='共 '+tasks.length+' 处变化，自动合并 '+(tasks.length-n)+' 处，需要确认 '+n+' 处。正文块按段落和整张表格依次计数。';
+  $('stats').textContent=tr('stats',tasks.length,tasks.length-n,n);
   $('warnings').hidden=!warnings.length;$('warnings').replaceChildren();
   if(warnings.length){
-    const d=el('details'),ul=el('ul');d.open=true;
-    for(const w of warnings)ul.append(el('li',w));
-    d.append(el('summary',warnings.length+' 条核对提示，以下内容请在原文件中检查'),ul);
+    const d=el('details'),ul=el('ul');d.open=switching?warningsOpen:true;
+    for(const w of warnings)ul.append(el('li',w()));
+    d.append(el('summary',tr('warnings',warnings.length)),ul);
     $('warnings').append(d);
   }
   $('autoList').hidden=tasks.length===n;
-  $('autoList').open=false;
-  $('autoTitle').textContent='查看或调整自动合并的修改（'+(tasks.length-n)+'）';
+  if(!switching)$('autoList').open=false;
+  $('autoTitle').textContent=tr('auto',tasks.length-n);
   tasks.forEach((t,i)=>$(t.review?'review':'auto').append(card(t,i)));
-  refresh();$('results').scrollIntoView({block:'start'});
+  refresh();if(!switching)$('results').scrollIntoView({block:'start'});
 }
 $('next').onclick=()=>{
   const idx=model.tasks.findIndex(pending);
@@ -577,36 +723,42 @@ $('next').onclick=()=>{
 };
 $('compare').onclick=async()=>{
   if(!initial||!members.length||busy)return;
-  busy=true;error('');error('','saveError');$('results').hidden=true;$('picker').inert=true;
+  busy=true;$('lang').disabled=true;error('');error('','saveError');$('results').hidden=true;$('picker').inert=true;
   try{
     const b=await loadDoc(initial,true),others=[];
     for(const f of members){
-      $('compare').textContent='正在对比 '+(others.length+1)+' / '+members.length;
+      $('compare').textContent=tr('comparing',others.length+1,members.length);
       others.push(await loadDoc(f,false));
     }
     model=plan(b,others);render();
-  }catch(e){error(e.message)}
-  finally{busy=false;$('picker').inert=false;$('compare').textContent='开始对比 →'}
+  }catch(e){error(e)}
+  finally{busy=false;$('lang').disabled=false;$('picker').inert=false;$('compare').textContent=tr('compare')+' →'}
 };
 function download(blob,suffix){
   const a=el('a');a.href=URL.createObjectURL(blob);a.download=initial.name.replace(/\.docx$/i,'')+suffix;
   document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);
 }
 $('save').onclick=()=>{
-  try{error('','saveError');download(produce(model),'_汇总稿.docx')}
-  catch(e){error(e.message,'saveError')}
+  try{error('','saveError');download(produce(model),tr('docSuffix'))}
+  catch(e){error(e,'saveError')}
 };
 $('log').onclick=()=>{
-  const lines=['小组报告修改清单','初稿　'+initial.name,'成员稿　'+members.map(f=>f.name).join('、'),'范围　正文和结构未变的表格文字。格式与复杂对象请对照原件核查。','',...model.warnings];
+  const lines=[tr('logTitle'),logLine('original',initial.name),logLine('revision',joinNames(members.map(f=>f.name))),
+    tr('scope'),'',...model.warnings.map(w=>w())];
   for(const t of model.tasks){
     const v=option(t);
-    lines.push('',t.loc+'　'+t.type,'初稿　'+(t.lines.length?showLines(t.lines):'（无）'));
-    for(const c of t.choices)lines.push(c.names.join('、')+'　'+showLines(c.lines));
-    lines.push('决定　'+(v?v.names.join('、'):'保留初稿'));
+    lines.push('',t.loc()+' · '+tr(t.type),logLine('original',t.lines.length?showLines(t.lines):tr('absent')));
+    for(const c of t.choices)lines.push(choiceName(c)+' — '+showLines(c.lines));
+    lines.push(logLine('decision',v?choiceName(v):tr('keep')));
     if(t.chosen===-2)lines.push(t.manual);
   }
-  download(new Blob(['\ufeff',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}),'_修改清单.txt');
+  download(new Blob(['\ufeff',lines.join('\r\n')],{type:'text/plain;charset=utf-8'}),tr('logSuffix'));
 };
-listFiles();
+$('lang').onchange=()=>{
+  const code=$('lang').value;
+  setLanguage(code);
+  try{localStorage.setItem(languageKey,code)}catch{}
+};
+setLanguage(startLanguage());
 </script>
 </html>
